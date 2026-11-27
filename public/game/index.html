@@ -112,7 +112,7 @@ function respawn(){P.hp=100;P.x=-20;P.z=-B/2-14;P.a=0;P.cash=P.cash*.8|0;wanted=
 function ai(n,dt){if(n.dead){if((n.rt-=dt)<=0){const p=spawnPos();Object.assign(n,mkn(p.x,p.z,n.c))}return}
  const dx=P.x-n.x,dz=P.z-n.z,d=Math.hypot(dx,dz);n.cd-=dt;let a=n.a,v=0;
  if(n.cop||n.mad){if(d>90&&!n.cop)n.mad=0;a=Math.atan2(dx,dz);
-  if(n.arm&&d<30&&d>3){v=d>14?3:0;if(n.cd<=0){n.cd=1.2;fxp(n.x,1.3,n.z,2,'#ffe27a');if(R()<.5)hurt(n.dmg)}}
+  if(n.arm&&d<30&&d>3){v=d>14?3:0;if(n.cd<=0){n.cd=1.2;fxp(n.x,1.3,n.z,2,'#ffe27a');if(window.forceHit?forceHit(n,d):R()<.5)hurt(n.dmg)}}
   else if(d>1.8)v=n.cop?6.5:5.2;else if(n.cd<=0){n.cd=.9;hurt(n.dmg)}}
  else if(n.fl>0){n.fl-=dt;a=Math.atan2(-dx,-dz);v=6.5}
  else{n.t-=dt;if(n.t<=0){a=rnd(0,6.28);n.t=rnd(2,6);n.idle=R()<.35}v=n.idle?0:1.7;if(!n.cam&&d<4&&R()<dt*.03)n.mad=1}
@@ -134,7 +134,7 @@ function upd(dt){
   if(o.bot){o.v=trf(o);o.x+=sin(o.a)*o.v*dt;o.z+=cos(o.a)*o.v*dt;if(o.x>N*SZ)o.x=-SZ;if(o.x<-SZ)o.x=N*SZ;if(o.z>N*SZ)o.z=-SZ;if(o.z<-SZ)o.z=N*SZ;
    if(!c&&P.y<1.5&&dist(o,P)<2.4){hurt(18);P.x+=sin(o.a)*3;P.z+=cos(o.a)*3}}});
  if(wt>0)wt-=dt;else wanted=Math.max(0,wanted-dt/26);
- const sc=stars(),want=Math.min(8,sc*2)*(S.q?1:.5)|0;if(!sc&&cops.length)cops=[];
+ const sc=window.forceHit&&!CH.on&&!Z.w?0:stars(),want=Math.min(8,sc*2)*(S.q?1:.5)|0;if(!sc&&cops.length)cops=[];
  if(cops.length<want&&R()<dt*.8){const a=rnd(0,6.28),r=rnd(45,70),n=mkn(P.x+sin(a)*r,P.z+cos(a)*r);Object.assign(n,{cop:1,arm:1,hp:80,dmg:8+sc*2,cl:'#1d3a8a',sk:'#e8c9a8',n:'',mn:0});cops.push(n)}
  cops=cops.filter(n=>!n.dead);npcs.forEach(n=>ai(n,dt));cops.forEach(n=>ai(n,dt));
  parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vy-=14*dt;p.l-=dt});parts=parts.filter(p=>p.l>0);
@@ -382,7 +382,7 @@ function chaseCar(c,dt){if(c==P.car){c.ch=0;return}if(c.blk){if(dist(c,P)>45){c.
  c.a+=(c.tt>0?(c.tt-=dt,c.sd*1.4):cl(da,-1,1))*dt*(c.air?2.2:1.8);c.v+=((d<(c.air?20:10)?T[2]*.25:T[2]*.8)-c.v)*dt*1.5;c.x+=sin(c.a)*c.v*dt;c.z+=cos(c.a)*c.v*dt;
  if(c.air)c.y=(c.y||0)+(16-(c.y||0))*dt;else if(col(c,2.4*T[3],0)){c.hp-=c.v*1.4;c.v*=-.3;c.cr=(c.cr||0)+1;c.tt=.9;c.sd=R()<.5?-1:1;fxp(c.x,1,c.z,6,'#ff8a1f');if(c.cr>=8)c.hp=0}
  if(!P.car&&d<3&&!c.air){hurt(16);P.x+=sin(c.a)*3;P.z+=cos(c.a)*3}else if(P.car&&d<5&&!c.air&&!(P.car.y>2)){hurt(8);P.car.v*=.7;P.car.hp-=6;sk+=2}
- c.cd=(c.cd||0)-dt;if((c.en||c.gun)&&c.cd<=0&&d<55){c.cd=c.ty==4?2.5:1;fxp(c.x,2,c.z,3,'#ffe27a');if(R()<.6)hurt(c.ty==4?25:10)}}
+ c.cd=(c.cd||0)-dt;if((c.en||c.gun)&&c.cd<=0&&d<55){c.cd=c.ty==4?2.5:1;fxp(c.x,2,c.z,3,'#ffe27a');if(window.forceHit?forceHit(c,d):R()<.6)hurt(c.ty==4?25:10)}}
 function endCh(m){CH.on=0;wanted=0;wt=0;cops=[];cars=cars.filter(c=>!c.ch||c==P.car);say(m)}
 function spawnSwat(){CH.sa=CH.t;pcar(2,'#111111',{sw:1});pcar(2,'#111111',{sw:1});for(let i=0;i<3;i++)soldier('',160,14,'#111111',{army:0,sw:1});say('SPECIAL FORCES and SWAT incoming! Kill 3 and the army comes...')}
 function callArmy(){CH.army=1;CH.at=CH.t;for(let i=0;i<5;i++)soldier('',220,16,'#4b5320');pcar(4,'#4b5320',{en:1,army:1});pcar(4,'#4b5320',{en:1,army:1});pcar(6,'#4b5320',{en:1,air:1,army:1}).y=16;soldier('Caleb Hasson',900,26,'#222222',{sc:1.3});say('THE ARMY HAS ARRIVED! Caleb Hasson leads the assault!')}
@@ -713,9 +713,9 @@ function exitB(){P.x=Z.ox;P.z=Z.oz;cyaw=Z.oa;leave();say('You step back outside.
 function inUpd(dt){const b=Z.in;mt-=dt;P.cd-=dt;P.iv-=dt;tm=(tm+dt/10)%24;
  if(dead>0){dead-=dt;if(dead<=0){leave();respawn()}return}if(P.hp<=0){dead=3;sk=6;return}
  walk(false,dt);inCol(P);const sc=stars();
- if(sc>0){Z.cw-=dt;if(Z.cw<=0&&cops.length<sc*2){Z.cw=7;for(let i=-1;i<=1;i+=2){const n=mkn(i*2,-9);Object.assign(n,{cop:1,arm:1,mn:0,n:'',hp:80,dmg:8+sc*2,cl:'#1d3a8a',sk:'#e8c9a8',a:0});cops.push(n)}say('Police stormed in!')}}
+ if(sc>0&&(!window.forceHit||CH.on||Z.w)){Z.cw-=dt;if(Z.cw<=0&&cops.length<sc*2){Z.cw=7;for(let i=-1;i<=1;i+=2){const n=mkn(i*2,-9);Object.assign(n,{cop:1,arm:1,mn:0,n:'',hp:80,dmg:8+sc*2,cl:'#1d3a8a',sk:'#e8c9a8',a:0});cops.push(n)}say('Police stormed in!')}}
  cops=cops.filter(n=>!n.dead);cops.forEach(n=>{n.cd-=dt;const dx=P.x-n.x,dz=P.z-n.z,d=Math.hypot(dx,dz);n.a=Math.atan2(dx,dz);if(d>12){n.x+=sin(n.a)*4.5*dt;n.z+=cos(n.a)*4.5*dt}else if(d>2.2){n.x+=sin(n.a)*1.5*dt;n.z+=cos(n.a)*1.5*dt}
-  if(d<22&&n.cd<=0){n.cd=1.1;fxp(n.x,1.3,n.z,2,'#ffe27a');if(R()<.5)hurt(n.dmg)}inCol(n)});
+  if(d<22&&n.cd<=0){n.cd=1.1;fxp(n.x,1.3,n.z,2,'#ffe27a');if(window.forceHit?forceHit(n,d):R()<.5)hurt(n.dmg)}inCol(n)});
  hint=P.z<-7&&Math.abs(P.x)<3?'[E] Leave':Math.hypot(P.x,P.z-6)<8?'[E] Talk to the clerk':''}
 // ---- permadeath
 function respawn(){if(S.hc){try{const b=JSON.parse(localStorage.gta6best||'{}'),sc=Z.lv*1e3+Object.keys(Z.ch).length*5e3+P.cash;if(sc>(b.sc||0))localStorage.gta6best=JSON.stringify({sc,lv:Z.lv,cash:P.cash,ch:Object.keys(Z.ch).length});localStorage.removeItem(SV)}catch(e){}
@@ -1290,5 +1290,54 @@ const _ch16=chars;chars=function(){_ch16();if(Z.js&&Z.js.spm>=1.55)M.innerHTML=r
 const _pm16=pm;pm=function(){_pm16();if(paused&&Z.js&&Z.js.spm>=1.55)M.innerHTML=relab(M.innerHTML)};
 const _in16=ins;ins=function(){_in16();M.innerHTML=M.innerHTML.replace("every new life rolls Javier's speed, strength and toughness. Most lives are Solid or Elite; now and then you get an Average one.",()=>"Javier is always the fastest runner in Tel Aviv - faster even than MAX-stats Cameron. His strength and toughness are still rolled each life.")};
 })();
+</script>
+<script>
+// ==== v17 patch: gym, distance accuracy, police stops before pursuits ====
+(function(){
+window.forceAccuracy=function(n,d){const elite=n.army||n.en||n.hm||n.esc||n.air,sw=n.sw;return (elite?.78:sw?.67:.5)/(1+Math.pow(Math.max(0,d)/ (elite?42:sw?32:20),2))};
+window.forceHit=function(n,d){return R()<forceAccuracy(n,d)};
+const oldEnd=endCh;endCh=function(m){const w=wanted;oldEnd(m);wanted=w;wt=10;Z.stop=null;Z.stopCD=45;Z.ev17=0;CH.ev=0;Z.ev14=0};
+window.beginPursuit=function(){if(CH.on)return;const s=Z.stop;Object.assign(CH,{on:1,t:0,ph:0,k:0,army:0,far:0,heli:0,rb:performance.now()});if(s&&s.car){s.car.stop17=0;s.car.ch=1}Z.stop=null;for(let i=0;i<2;i++)pcar(3,CT[3][1]);splash('POLICE CHASE','Failure to stop',CT[3][1],3);say('You fled the police stop. The chase is on!')};
+window.policeStopTick=function(dt){if(CH.on||Z.w||dead>0)return;Z.stopCD=Math.max(0,(Z.stopCD||0)-dt);if(Z.in)return;
+ if(!stars()){if(Z.stop)cars=cars.filter(c=>c!=Z.stop.car);Z.stop=null;return}
+ if(!Z.stop){if(Z.stopCD>0)return;const c=pcar(3,CT[3][1],{stop17:1});c.ch=0;Z.stop={car:c,lit:0,t:0,still:0,lastX:P.x,lastZ:P.z,min:1e9};return}
+ const s=Z.stop,c=s.car;if(!c||c.hp<=0){Z.stop=null;Z.stopCD=10;return}const d=dist(c,P);
+ if(!s.lit){if(d>45)return;s.lit=1;s.x=P.x;s.z=P.z;s.min=d;splash('PULL OVER','Police lights are on',CT[3][1],3);say('Police: pull over and stop!')}
+ s.t+=dt;s.min=Math.min(s.min,d);const v=P.car?Math.abs(P.car.v):Math.hypot(P.x-s.lastX,P.z-s.lastZ)/Math.max(.001,dt);s.lastX=P.x;s.lastZ=P.z;
+ s.still=v<1.2&&d<50?s.still+dt:0;
+ if(s.still>=3){if(stars()>=3){busted();Z.stop=null;Z.stopCD=45}else{const fine=Math.min(P.cash,250*stars());P.cash-=fine;wanted=0;cars=cars.filter(o=>o!=c);Z.stop=null;Z.stopCD=45;splash('STOP COMPLETE','Citation: ₪'+fine,CT[3][1],3);say('Citation paid. You are free to go.')}return}
+ if(s.t>=3&&v>2&&Math.hypot(P.x-s.x,P.z-s.z)>12&&d>s.min+8)beginPursuit();
+};
+const oldCar=chaseCar;chaseCar=function(c,dt){if(c.stop17&&!CH.on){const d=dist(c,P);if(d>16){c.a=Math.atan2(P.x-c.x,P.z-c.z);c.v=Math.min(18,Math.max(0,d-14));c.x+=sin(c.a)*c.v*dt;c.z+=cos(c.a)*c.v*dt;col(c,2.4,0)}else c.v=0;return}oldCar(c,dt)};
+const oldAI=ai;ai=function(n,dt){if(n.cop&&!n.crim&&!CH.on&&!Z.w)return;oldAI(n,dt)};
+chase=function(dt){if(!CH.on)return;if(Z.w)return;CH.t+=dt;wt=10;const all=cars.filter(c=>c.ch&&c.hp>0).concat(cops.filter(n=>!n.dead&&!n.crim));const nd=all.reduce((v,n)=>Math.min(v,dist(n,P)),1e9);Z.ev17=nd>70?(Z.ev17||0)+dt:0;if(Z.ev17>5&&!(Z.nt>0))return endCh('You escaped. Your wanted stars remain.');
+ if(!CH.ph&&!CH.army&&CH.t>60){if(stars()>=5){CH.ph=1;spawnSwat()}else return endCh('The police called off the chase. Your wanted stars remain.')}
+ if(CH.ph&&!CH.army&&CH.t>300)return endCh('Special forces called off the hunt. Your wanted stars remain.');
+ if(CH.army&&!all.some(n=>n.army||n.en)&&CH.t>CH.at+3)return endCh('You defeated the army. Your wanted stars remain.');
+ if(stars()>=4&&!CH.heli){CH.heli=1;pcar(6,CT[3][1],{gun:1,air:1}).y=16}
+};
+// One existing storefront becomes an optional gym, never a story chapter.
+const gym=bl.filter(b=>b.k=='spk'&&b.x0<5*SZ).sort((a,b)=>dist(door(a),{x:2*SZ,z:3*SZ})-dist(door(b),{x:2*SZ,z:3*SZ}))[0];
+if(gym){gym.k='gym';gym.n='Iron Hamsa Gym · חדר כושר';gym.c=CT[3][1];KC.gym=KC.pd||CT[3][1];KL.gym='G';PROP.gym=[[-7,1,1.5,3,.7,CT[3][1]],[7,1,1.2,3,.4,CT[2][1]],[-7,9,2,.7,1.4,CT[4][1]]];const dr=gym.dr;gym.dr=function(){if(dr)dr();gtaB(gym);const p=pj((gym.x0+gym.x1)/2,6,gym.z1+.2);if(p[2]>2){g.save();g.font='bold '+Math.min(28,3*F/p[2])+'px Arial';g.textAlign='center';g.fillStyle=CT[2][1];g.fillText('IRON HAMSA · GYM',p[0],p[1]);g.restore()}}}
+const levels=()=>Z.gym||(Z.gym={strength:0,cardio:0});
+const gymApply=()=>{if(!P)return;const factor=1+levels().strength*.03;P.dm=(P.dm||1)/(P.gymFactor||1)*factor;P.gymFactor=factor};
+window.gymMenu=function(){paused=1;M.className='';M.style.cssText='';const l=levels();M.innerHTML='<h2>Iron Hamsa Gym</h2><p>Strength '+l.strength+'/10 · Conditioning '+l.cardio+'/10 · ₪'+P.cash.toLocaleString()+'</p>'+['strength','cardio'].map(k=>'<button '+(l[k]>=10?'disabled':'')+' onclick="gymTrain(\''+k+'\')">'+(k=='strength'?'Weight bench':'Treadmill')+' · ₪250'+(l[k]>=10?' · MAX':'')+'</button>').join('')+'<button onclick="closeM()">Leave counter</button>'};
+window.gymTrain=function(k){if(!Z.in||Z.in.k!='gym'||!['strength','cardio'].includes(k)||levels()[k]>=10)return;if(!pay(250))return;Z.workout={k,reps:0,wait:0};closeM();say('Training started')};
+const oldShop=shop;shop=function(b){if(b.k=='gym')return gymMenu();oldShop(b)};
+const oldAct=act;act=function(){if(Z.workout&&Z.in&&Z.in.k=='gym'){const w=Z.workout;if(w.wait>0)return;w.wait=.5;w.reps++;sk=.15;if(w.reps>=10){levels()[w.k]++;gymApply();gain(100);Z.workout=null;sv();say('Workout complete! '+(w.k=='strength'?'Strength':'Conditioning')+' improved.')}return}oldAct()};
+const oldLeave=leave;leave=function(){Z.workout=null;oldLeave()};
+const oldWalk=walk;walk=function(run,dt){oldWalk(run,dt);if(run)P.st=Math.min(100,P.st+levels().cardio*.9*dt)};
+const oldSwap=swap;swap=function(i){P.gymFactor=1;oldSwap(i);gymApply()};
+const oldSave=window.zx;window.zx=()=>Object.assign(oldSave(),{gym:levels(),wanted17:wanted});
+const oldGo=go;go=function(o){oldGo(o);const save=ld();Z.gym=save&&save.z&&save.z.gym||{strength:0,cardio:0};wanted=save&&save.z&&Number.isFinite(save.z.wanted17)?save.z.wanted17:0;Z.stop=null;Z.stopCD=5;Z.workout=null;Z.ev17=0;gymApply()};
+const oldUpd=upd;upd=function(dt){if(Z.fm)return;const w=wanted;wt=Math.max(wt,dt+1);oldUpd(dt);if(wanted<w&&wanted>0&&!(Z.w))wanted=w;if(!Z.w&&wanted===0&&w>0&&!dead&&CH.on)wanted=w;if(Z.workout)Z.workout.wait=Math.max(0,Z.workout.wait-dt);if(!paused&&dead<=0){cars.filter(c=>c.stop17).forEach(c=>chaseCar(c,dt));policeStopTick(dt)}if(Z.stop&&Z.stop.lit)siren(1,.025)};
+const status=()=>{if(Z.workout)return 'WORKOUT · '+(Z.workout.k=='strength'?'Weight bench':'Treadmill')+' · '+Z.workout.reps+'/10 reps · [E]';if(Z.stop&&Z.stop.lit)return 'PULL OVER · '+(Z.stop.still>0?'Stopping '+Z.stop.still.toFixed(1)+'/3s':'Police lights on');if(!CH.on&&stars())return 'WANTED · '+stars()+' stars · No active chase';return ''};
+const paint=()=>{const t=status();if(!t||Z.fm)return;g.save();g.textAlign='center';g.font='bold 16px Arial';g.fillStyle=CT[2][1];g.fillText(t,W/2,H*.25);g.restore()};
+const oldHud=hud;hud=function(){oldHud();paint()};const oldInside=drawIn;drawIn=function(){oldInside();paint()};
+const oldDrawCar=drawCar;drawCar=function(c){oldDrawCar(c);if(!c.stop17||!Z.stop||!Z.stop.lit)return;const p=pj(c.x,2.2,c.z);if(p[2]>1){g.save();g.fillStyle=(performance.now()/180|0)%2?CT[1][1]:CT[3][1];g.beginPath();g.arc(p[0],p[1],Math.min(12,1.1*F/p[2]),0,7);g.fill();g.restore()}};
+const oldPhone=phone;phone=function(){oldPhone();if(gym)M.innerHTML+='<button onclick="Z.wp=Object.assign(door(bl.find(b=>b.k==\'gym\')),{n:\'Iron Hamsa Gym\'});closeM()">📍 Iron Hamsa Gym</button>'};
+const oldIns=ins;ins=function(){oldIns();M.innerHTML=M.innerHTML.replace('At 2+ stars police cars chase you;','Wanted stars prompt police stops; fleeing after police lights come on starts a chase. Escaping leaves your wanted stars in place;')};
+})();
+
 </script>
 </body></html>

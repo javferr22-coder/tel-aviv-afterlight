@@ -19,3 +19,7 @@
 - [x] More realistic shaders (sun-driven lighting, glass reflections, cast shadows, bloom, sea glitter)
 - [x] Mouse can look up (but never only sky)
 - [x] Default character (Javier) has decent stats most lives
+- [ ] Add a usable gym with saved training progress
+- [ ] Distance-based accuracy for police, special forces and military
+- [ ] Police lights request a stop; fleeing starts a chase, not gaining stars
+- [ ] Keep wanted stars after a chase ends

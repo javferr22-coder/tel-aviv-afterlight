@@ -134,7 +134,7 @@ function upd(dt){
   if(o.bot){o.v=trf(o);o.x+=sin(o.a)*o.v*dt;o.z+=cos(o.a)*o.v*dt;if(o.x>N*SZ)o.x=-SZ;if(o.x<-SZ)o.x=N*SZ;if(o.z>N*SZ)o.z=-SZ;if(o.z<-SZ)o.z=N*SZ;
    if(!c&&P.y<1.5&&dist(o,P)<2.4){hurt(18);P.x+=sin(o.a)*3;P.z+=cos(o.a)*3}}});
  if(wt>0)wt-=dt;else wanted=Math.max(0,wanted-dt/26);
- const sc=window.forceHit&&!CH.on&&!Z.w?0:stars(),want=Math.min(8,sc*2)*(S.q?1:.5)|0;if(!sc&&cops.length)cops=[];
+ const sc=window.forceHit&&!CH.on&&!Z.w?0:stars(),want=window.forceHit&&CH.on&&CH.t>3&&!Z.w?cops.length:Math.min(8,sc*2)*(S.q?1:.5)|0;if(!sc&&cops.length)cops=[];
  if(cops.length<want&&R()<dt*.8){const a=rnd(0,6.28),r=rnd(45,70),n=mkn(P.x+sin(a)*r,P.z+cos(a)*r);Object.assign(n,{cop:1,arm:1,hp:80,dmg:8+sc*2,cl:'#1d3a8a',sk:'#e8c9a8',n:'',mn:0});cops.push(n)}
  cops=cops.filter(n=>!n.dead);npcs.forEach(n=>ai(n,dt));cops.forEach(n=>ai(n,dt));
  parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vy-=14*dt;p.l-=dt});parts=parts.filter(p=>p.l>0);
@@ -565,7 +565,7 @@ const _dc9=drawCar;drawCar=function(o){if(o.ty==6)return _dc9(o);const T=CT[o.ty
   [-.7,.7].forEach(u=>{q(u,2.3,.22,.05,.6,.8,'#fff6c0');q(u,-2.32,.22,.05,.6,.8,'#d02020')});
   if(hi){[-1.05,1.05].forEach(u=>q(u,.7,.1,.06,1.15,1.3,c));q(0,-2.38,.3,.02,.45,.6,'#f4f4f4')}
   if(sp){q(0,-2,.9,.15,1.2,1.25,c);[-.6,.6].forEach(u=>q(u,-2,.05,.05,.95,1.2,'#111111'));q(0,0,.15,2.31,.96,.97,'#ffffff')}
-  if(ty==3){q(-.25,-.15,.25,.2,1.65,1.8,fl?'#ff2222':'#2255ff');q(.25,-.15,.25,.2,1.65,1.8,fl?'#2255ff':'#ff2222');[-1,1].forEach(u=>q(u,0,.03,1.1,.4,.9,'#f0f0f0'))}}
+  if(ty==3&&(!o.stop17||Z.stop&&Z.stop.lit)){q(-.25,-.15,.25,.2,1.65,1.8,fl?'#ff2222':'#2255ff');q(.25,-.15,.25,.2,1.65,1.8,fl?'#2255ff':'#ff2222');[-1,1].forEach(u=>q(u,0,.03,1.1,.4,.9,'#f0f0f0'))}}
  pts.sort((p,r)=>r[0]-p[0]);pts.forEach(p=>p[1]());
  if(nf<.65&&o.hp>0)[-.6,.6].forEach(u=>{const x=o.x+(rx*u+fx*2.4)*s,z=o.z+(rz*u+fz*2.4)*s,p=pj(x,.8,z);if(p[2]>1){g.fillStyle='rgba(255,240,170,.55)';g.beginPath();g.arc(p[0],p[1],Math.min(26,Math.max(3,1.6*F/p[2])),0,7);g.fill()}})};
 // ---- interiors you can walk into
@@ -1306,7 +1306,7 @@ window.policeStopTick=function(dt){if(CH.on||Z.w||dead>0)return;Z.stopCD=Math.ma
  s.t+=dt;s.min=Math.min(s.min,d);const v=P.car?Math.abs(P.car.v):Math.hypot(P.x-s.lastX,P.z-s.lastZ)/Math.max(.001,dt);s.lastX=P.x;s.lastZ=P.z;
  s.still=v<1.2&&d<50?s.still+dt:0;
  if(s.still>=3){if(stars()>=3){busted();Z.stop=null;Z.stopCD=45}else{const fine=Math.min(P.cash,250*stars());P.cash-=fine;wanted=0;cars=cars.filter(o=>o!=c);Z.stop=null;Z.stopCD=45;splash('STOP COMPLETE','Citation: ₪'+fine,CT[3][1],3);say('Citation paid. You are free to go.')}return}
- if(s.t>=3&&v>2&&Math.hypot(P.x-s.x,P.z-s.z)>12&&d>s.min+8)beginPursuit();
+ if(s.t>=3&&v>2&&Math.hypot(P.x-s.x,P.z-s.z)>12&&(v>8||d>s.min+8))beginPursuit();
 };
 const oldCar=chaseCar;chaseCar=function(c,dt){if(c.stop17&&!CH.on){const d=dist(c,P);if(d>16){c.a=Math.atan2(P.x-c.x,P.z-c.z);c.v=Math.min(18,Math.max(0,d-14));c.x+=sin(c.a)*c.v*dt;c.z+=cos(c.a)*c.v*dt;col(c,2.4,0)}else c.v=0;return}oldCar(c,dt)};
 const oldAI=ai;ai=function(n,dt){if(n.cop&&!n.crim&&!CH.on&&!Z.w)return;oldAI(n,dt)};
@@ -1318,7 +1318,7 @@ chase=function(dt){if(!CH.on)return;if(Z.w)return;CH.t+=dt;wt=10;const all=cars.
 };
 // One existing storefront becomes an optional gym, never a story chapter.
 const gym=bl.filter(b=>b.k=='spk'&&b.x0<5*SZ).sort((a,b)=>dist(door(a),{x:2*SZ,z:3*SZ})-dist(door(b),{x:2*SZ,z:3*SZ}))[0];
-if(gym){gym.k='gym';gym.n='Iron Hamsa Gym · חדר כושר';gym.c=CT[3][1];KC.gym=KC.pd||CT[3][1];KL.gym='G';PROP.gym=[[-7,1,1.5,3,.7,CT[3][1]],[7,1,1.2,3,.4,CT[2][1]],[-7,9,2,.7,1.4,CT[4][1]]];const dr=gym.dr;gym.dr=function(){if(dr)dr();gtaB(gym);const p=pj((gym.x0+gym.x1)/2,6,gym.z1+.2);if(p[2]>2){g.save();g.font='bold '+Math.min(28,3*F/p[2])+'px Arial';g.textAlign='center';g.fillStyle=CT[2][1];g.fillText('IRON HAMSA · GYM',p[0],p[1]);g.restore()}}}
+if(gym){gym.k='gym';gym.n='Iron Hamsa Gym · חדר כושר';gym.c=CT[3][1];KC.gym=KC.pd||CT[3][1];KL.gym='G';PROP.gym=[[-7,1,1.5,3,.7,CT[3][1]],[7,1,1.2,3,.4,CT[2][1]],[-7,9,2,.7,1.4,CT[4][1]]];const dr=gym.dr;gym.dr=function(){if(dr)dr(gym);else obox((gym.x0+gym.x1)/2,(gym.z0+gym.z1)/2,(gym.x1-gym.x0)/2,(gym.z1-gym.z0)/2,0,gym.h,0,gym.c,1);const p=pj((gym.x0+gym.x1)/2,6,gym.z1+.2);if(p[2]>2){g.save();g.font='bold '+Math.min(28,3*F/p[2])+'px Arial';g.textAlign='center';g.fillStyle=CT[2][1];g.fillText('IRON HAMSA · GYM',p[0],p[1]);g.restore()}}}
 const levels=()=>Z.gym||(Z.gym={strength:0,cardio:0});
 const gymApply=()=>{if(!P)return;const factor=1+levels().strength*.03;P.dm=(P.dm||1)/(P.gymFactor||1)*factor;P.gymFactor=factor};
 window.gymMenu=function(){paused=1;M.className='';M.style.cssText='';const l=levels();M.innerHTML='<h2>Iron Hamsa Gym</h2><p>Strength '+l.strength+'/10 · Conditioning '+l.cardio+'/10 · ₪'+P.cash.toLocaleString()+'</p>'+['strength','cardio'].map(k=>'<button '+(l[k]>=10?'disabled':'')+' onclick="gymTrain(\''+k+'\')">'+(k=='strength'?'Weight bench':'Treadmill')+' · ₪250'+(l[k]>=10?' · MAX':'')+'</button>').join('')+'<button onclick="closeM()">Leave counter</button>'};
@@ -1329,11 +1329,17 @@ const oldLeave=leave;leave=function(){Z.workout=null;oldLeave()};
 const oldWalk=walk;walk=function(run,dt){oldWalk(run,dt);if(run)P.st=Math.min(100,P.st+levels().cardio*.9*dt)};
 const oldSwap=swap;swap=function(i){P.gymFactor=1;oldSwap(i);gymApply()};
 const oldSave=window.zx;window.zx=()=>Object.assign(oldSave(),{gym:levels(),wanted17:wanted});
-const oldGo=go;go=function(o){oldGo(o);const save=ld();Z.gym=save&&save.z&&save.z.gym||{strength:0,cardio:0};wanted=save&&save.z&&Number.isFinite(save.z.wanted17)?save.z.wanted17:0;Z.stop=null;Z.stopCD=5;Z.workout=null;Z.ev17=0;gymApply()};
-const oldUpd=upd;upd=function(dt){if(Z.fm)return;const w=wanted;wt=Math.max(wt,dt+1);oldUpd(dt);if(wanted<w&&wanted>0&&!(Z.w))wanted=w;if(!Z.w&&wanted===0&&w>0&&!dead&&CH.on)wanted=w;if(Z.workout)Z.workout.wait=Math.max(0,Z.workout.wait-dt);if(!paused&&dead<=0){cars.filter(c=>c.stop17).forEach(c=>chaseCar(c,dt));policeStopTick(dt)}if(Z.stop&&Z.stop.lit)siren(1,.025)};
+const oldGo=go;go=function(o){const save=Z.cont?ld():null;oldGo(o);Z.gym=save&&save.z&&save.z.gym||{strength:0,cardio:0};wanted=save&&save.z&&Number.isFinite(save.z.wanted17)?save.z.wanted17:0;Z.stop=null;Z.stopCD=5;Z.workout=null;Z.ev17=0;gymApply()};
+const oldUpd=upd;upd=function(dt){if(Z.fm)return;wt=Math.max(wt,dt+1);oldUpd(dt);if(Z.workout)Z.workout.wait=Math.max(0,Z.workout.wait-dt);if(!paused&&dead<=0){cars.filter(c=>c.stop17).forEach(c=>chaseCar(c,dt));policeStopTick(dt)}if(Z.stop&&Z.stop.lit)siren(1,.025)};
 const status=()=>{if(Z.workout)return 'WORKOUT · '+(Z.workout.k=='strength'?'Weight bench':'Treadmill')+' · '+Z.workout.reps+'/10 reps · [E]';if(Z.stop&&Z.stop.lit)return 'PULL OVER · '+(Z.stop.still>0?'Stopping '+Z.stop.still.toFixed(1)+'/3s':'Police lights on');if(!CH.on&&stars())return 'WANTED · '+stars()+' stars · No active chase';return ''};
 const paint=()=>{const t=status();if(!t||Z.fm)return;g.save();g.textAlign='center';g.font='bold 16px Arial';g.fillStyle=CT[2][1];g.fillText(t,W/2,H*.25);g.restore()};
-const oldHud=hud;hud=function(){oldHud();paint()};const oldInside=drawIn;drawIn=function(){oldInside();paint()};
+const oldHud=hud;hud=function(){oldHud();paint()};const oldInside=drawIn;drawIn=function(){oldInside();if(Z.in&&Z.in.k=='gym'){
+ const steel=CT[2][1],dark=CT[4][1],blue=CT[3][1];
+ // Weight bench, barbell plates, treadmill rails and a hanging bag.
+ obox(-7,1,.5,1.7,.7,1,0,blue);[-8.2,-5.8].forEach(x=>{obox(x,3,.08,.12,0,2,0,steel);obox(x,2.8,.22,.22,1.7,2.2,0,dark)});obox(-7,2.8,1.5,.06,1.9,2,0,steel);
+ [-.9,.9].forEach(x=>obox(7+x,2,.06,.06,.4,1.7,0,steel));obox(7,2,1,.06,1.6,1.8,0,steel);obox(7,2.1,.5,.12,1.7,2,0,blue);obox(-7,9,.4,.4,1.5,3.5,0,dark);
+ if(Z.workout){const bob=sin(performance.now()/150)*.15;obox(P.x,P.z+.7,.7,.05,1.4+bob,1.5+bob,P.a,steel)}
+ }paint()};
 const oldDrawCar=drawCar;drawCar=function(c){oldDrawCar(c);if(!c.stop17||!Z.stop||!Z.stop.lit)return;const p=pj(c.x,2.2,c.z);if(p[2]>1){g.save();g.fillStyle=(performance.now()/180|0)%2?CT[1][1]:CT[3][1];g.beginPath();g.arc(p[0],p[1],Math.min(12,1.1*F/p[2]),0,7);g.fill();g.restore()}};
 const oldPhone=phone;phone=function(){oldPhone();if(gym)M.innerHTML+='<button onclick="Z.wp=Object.assign(door(bl.find(b=>b.k==\'gym\')),{n:\'Iron Hamsa Gym\'});closeM()">📍 Iron Hamsa Gym</button>'};
 const oldIns=ins;ins=function(){oldIns();M.innerHTML=M.innerHTML.replace('At 2+ stars police cars chase you;','Wanted stars prompt police stops; fleeing after police lights come on starts a chase. Escaping leaves your wanted stars in place;')};
